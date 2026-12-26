@@ -3,8 +3,8 @@
 
 | Informasi | Keterangan |
 |---|---|
-| Nama | [Fevian Setiawan Putri] |
-| NIM | [202510370110254] |
+| Nama | Fevian Setiawan Putri |
+| NIM | 202510370110254 |
 | Mata Kuliah | Pembelajaran Mesin (UAP) |
 | Institusi | Universitas Muhammadiyah Malang |
 | Tema | Agriculture |
