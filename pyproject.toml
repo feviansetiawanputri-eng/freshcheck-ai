@@ -1,0 +1,15 @@
+[project]
+name = "freshcheck-ai"
+version = "0.1.0"
+description = "Default template for PDM package"
+authors = [
+    {name = "feviansetiawanputri-eng", email = "feviansetiawanputri@webmail.umm.ac.id"},
+]
+dependencies = ["tensorflow>=2.22.0", "pandas>=3.1.2", "numpy>=2.5.5", "scikit-learn>=1.10.0", "matplotlib>=3.11.2", "seaborn>=0.13.2", "joblib>=1.6.0", "pillow>=13.0.0", "streamlit>=1.69.0", "kagglehub>=1.0.4", "ipykernel>=7.4.0"]
+requires-python = "==3.12.*"
+readme = "README.md"
+license = "MIT"
+
+
+[tool.pdm]
+distribution = false
