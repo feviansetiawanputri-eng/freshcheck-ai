@@ -13,44 +13,56 @@ NAMA = {"freshapples": "Apel segar", "freshbanana": "Pisang segar",
         "rottenbanana": "Pisang busuk", "rottenoranges": "Jeruk busuk"}
 kelas = json.loads((BASE / "models/class_names.json").read_text())
 
-st.set_page_config(page_title="FreshCheck AI", page_icon="🍎")
+st.set_page_config(page_title="FreshCheck AI", page_icon="🍎", layout="wide")
 
 @st.cache_resource
 def muat(file):
     return tf.keras.models.load_model(BASE / f"models/{file}_model.keras")
 
+st.sidebar.title("🍎 FreshCheck AI")
 halaman = st.sidebar.radio("Menu", ["Deteksi", "Performa Model", "Tentang"])
-st.title("🍎 FreshCheck AI")
+st.sidebar.caption("Mengenali apel, pisang, dan jeruk")
 
 if halaman == "Deteksi":
-    pilihan = st.selectbox("Model", list(MODEL))
-    unggah = st.file_uploader("Unggah foto apel, pisang, atau jeruk",
-                              type=["jpg", "jpeg", "png"])
-    if unggah:
-        img = ImageOps.exif_transpose(Image.open(unggah)).convert("RGB")
-        st.image(img, width=350)
+    st.title("Cek Kesegaran Buah")
+    st.write("Gunakan foto satu buah dengan cahaya cukup dan latar polos.")
+    sumber = st.radio("Sumber foto", ["Unggah", "Kamera"], horizontal=True)
+    if sumber == "Unggah":
+        berkas = st.file_uploader("Pilih foto", type=["jpg", "jpeg", "png"])
+    else:
+        berkas = st.camera_input("Ambil foto")
+
+    if berkas:
+        img = ImageOps.exif_transpose(Image.open(berkas)).convert("RGB")
         x = tf.cast(tf.image.resize(np.array(img), (128, 128)), tf.uint8)
-        prob = muat(MODEL[pilihan]).predict(x[None], verbose=0)[0]
-        i = int(prob.argmax())
-        label = NAMA[kelas[i]]
-        if prob[i] < 0.7:
-            st.warning(f"Kurang yakin: {label} ({prob[i]:.1%})")
-        elif kelas[i].startswith("fresh"):
-            st.success(f"{label} ({prob[i]:.1%})")
-        else:
-            st.error(f"{label} ({prob[i]:.1%})")
-        st.bar_chart(pd.Series(prob, index=[NAMA[k] for k in kelas]))
+        st.image(img, width=300)
+        for kolom, (nama, file) in zip(st.columns(2), MODEL.items()):
+            with kolom:
+                st.subheader(nama)
+                prob = muat(file).predict(x[None], verbose=0)[0]
+                i = int(prob.argmax())
+                teks = f"{NAMA[kelas[i]]} ({prob[i]:.1%})"
+                if prob[i] < 0.7:
+                    st.warning("Kurang yakin: " + teks)
+                elif kelas[i].startswith("fresh"):
+                    st.success(teks)
+                else:
+                    st.error(teks)
+                st.bar_chart(pd.Series(prob, index=[NAMA[k] for k in kelas]))
 
 elif halaman == "Performa Model":
-    st.dataframe(pd.read_csv(BASE / "results/model_comparison.csv"), hide_index=True)
-    for nama, file in MODEL.items():
-        st.subheader(nama)
-        st.image(str(BASE / f"results/{file}_accuracy_loss.png"))
-        st.image(str(BASE / f"results/{file}_confusion_matrix.png"))
+    st.title("Performa Model (data test)")
+    hasil = pd.read_csv(BASE / "results/model_comparison.csv")
+    for kolom, baris in zip(st.columns(2), hasil.itertuples()):
+        kolom.metric(f"Akurasi {baris.model}", f"{baris.accuracy:.2%}")
+    st.dataframe(hasil, hide_index=True)
+    for tab, file in zip(st.tabs(list(MODEL)), MODEL.values()):
+        with tab:
+            st.image(str(BASE / f"results/{file}_accuracy_loss.png"))
+            st.image(str(BASE / f"results/{file}_confusion_matrix.png"), width=600)
 
 else:
-    st.write("Klasifikasi kesegaran apel, pisang, dan jeruk menggunakan "
-             "Custom CNN dan MobileNetV2.")
+    st.title("Tentang")
+    st.write("Klasifikasi buah segar dan busuk dengan Custom CNN dan MobileNetV2.")
     st.write("Dataset: Fruits fresh and rotten for classification (Kaggle, sriramr).")
-    st.info("Model hanya mengenal tiga jenis buah. Foto objek lain tetap akan "
-            "dimasukkan ke salah satu dari enam kelas.")
+    st.info("Objek selain apel, pisang, dan jeruk tetap dimasukkan ke salah satu kelas.")
