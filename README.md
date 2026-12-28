@@ -107,4 +107,25 @@ Input → MobileNetV2 (bobot ImageNet, dibekukan) → GlobalAveragePooling (1.28
 
 Akurasi latih terus naik, tetapi akurasi validasi naik turun tajam. Ini menunjukkan model kurang stabil dan overfitting. Kesalahan terbanyak: 41 jeruk busuk ditebak sebagai apel busuk.
 
-###
+### MobileNetV2
+![](results/mobilenetv2_accuracy_loss.png)
+![](results/mobilenetv2_confusion_matrix.png)
+
+Validasinya jauh lebih stabil. Setelah epoch 3, loss validasi mulai naik (awal overfitting), sehingga bobot epoch 3 yang dipakai. Kesalahan terbanyak: 16 jeruk busuk ditebak sebagai apel busuk.
+
+### Kesimpulan
+MobileNetV2 dijadikan model utama karena paling akurat, didukung fitur yang sudah dipelajari dari ImageNet. Custom CNN tetap berguna jika dibutuhkan model yang kecil dan cepat.
+
+## Fitur Aplikasi
+- **Deteksi:** unggah foto atau pakai kamera, hasil MobileNetV2 dan Custom CNN tampil berdampingan beserta tingkat keyakinan dan grafik probabilitas. Muncul peringatan jika keyakinan di bawah 70%.
+- **Performa Model:** tabel perbandingan, grafik latihan, dan confusion matrix.
+- **Tentang:** informasi proyek dan batasan model.
+
+## Instalasi
+Membutuhkan Python 3.12 dan Git.
+```bash
+git clone [https://github.com/feviansetiawanputri-eng/freshcheck-ai.git](https://github.com/feviansetiawanputri-eng/freshcheck-ai.git)
+cd freshcheck-ai
+pip install pdm
+pdm install
+pdm run streamlit run app.py
