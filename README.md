@@ -124,7 +124,7 @@ MobileNetV2 dijadikan model utama karena paling akurat, didukung fitur yang suda
 ## Instalasi
 Membutuhkan Python 3.12 dan Git.
 ```bash
-git clone [https://github.com/feviansetiawanputri-eng/freshcheck-ai.git](https://github.com/feviansetiawanputri-eng/freshcheck-ai.git)
+git clone https://github.com/feviansetiawanputri-eng/freshcheck-ai.git
 cd freshcheck-ai
 pip install pdm
 pdm install
