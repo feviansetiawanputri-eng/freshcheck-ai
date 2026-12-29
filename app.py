@@ -14,7 +14,37 @@ NAMA = {"freshapples": "Apel segar", "freshbanana": "Pisang segar",
 kelas = json.loads((BASE / "models/class_names.json").read_text())
 
 st.set_page_config(page_title="FreshCheck AI", page_icon="🍎", layout="wide")
+st.markdown("""
+<style>
+[data-testid="stSidebar"] {background: linear-gradient(180deg, #FFE0B2, #FFF3C4);}
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    background: white; border-radius: 20px; padding: 8px 14px; margin-bottom: 6px;}
+[data-testid="stFileUploader"] button, [data-testid="stCameraInput"] button {
+    background: linear-gradient(90deg, #FF7043, #FFB300); color: white;
+    border: none; border-radius: 25px; font-weight: bold;}
+[data-testid="stFileUploader"] button:hover, [data-testid="stCameraInput"] button:hover {
+    transform: scale(1.05); color: white;}
+.banner {background: linear-gradient(90deg, #C5E1A5, #FFE082, #FFAB91);
+    border-radius: 18px; padding: 14px; text-align: center; font-size: 28px;}
+</style>
+<div class="banner">🍎 🍌 🍊 Segar atau Busuk? 🍊 🍌 🍎</div>
+""", unsafe_allow_html=True)
+import base64
 
+pola = """<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'>
+<g font-size='48' opacity='0.14'>
+<text x='15' y='60'>🍎</text><text x='125' y='100'>🍌</text><text x='50' y='180'>🍊</text>
+</g></svg>"""
+latar = base64.b64encode(pola.encode()).decode()
+
+st.markdown(f"""
+<style>
+[data-testid="stAppViewContainer"] {{
+    background-image: url("data:image/svg+xml;base64,{latar}");}}
+[data-testid="stHeader"] {{background: transparent;}}
+.banner {{font-size: 22px;}}
+</style>
+""", unsafe_allow_html=True)
 @st.cache_resource
 def muat(file):
     return tf.keras.models.load_model(BASE / f"models/{file}_model.keras")
